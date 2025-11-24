@@ -26,9 +26,18 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
-  // Function to copy text to clipboard
-  function copyToClipboard(text) {
-    navigator.clipboard.writeText(text);
+  // Function to sanitize filename
+  function sanitizeFilename(name) {
+    return name
+      .trim()
+      .replace(/[^a-zA-Z0-9-_ ]/g, "")   // remove unsafe characters
+      .replace(/\s+/g, "_")              // replace spaces with underscores
+      .substring(0, 50) || "export";     // fallback filename
+  }
+
+  // Function to check if title is valid
+  function isTitleValid(title) {
+    return title.trim().length > 0;
   }
 
   // Function to validate inputs
@@ -82,7 +91,7 @@ export default function App() {
       // Handle response
       const data = await r.json();
       setResult(data.result);
-    } 
+    }
     // Handle errors
     catch (err) {
       alert("Invalid JSON schema or server error.");
@@ -197,35 +206,77 @@ export default function App() {
 
               {/* EXPORT BUTTONS */}
               <div className="flex gap-3 mt-4">
-                
-                {/* Export as markdown button */}
-                <button
-                  className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
-                  onClick={() => exportFile("test-output.md", result, "text/markdown")}
-                >
-                  Export .md
-                </button>
 
-                {/* Export as text button */}
-                <button
-                  className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700"
-                  onClick={() => exportFile("test-output.txt", result, "text/plain")}
-                >
-                  Export .txt
-                </button>
+                {/* Export .md */}
+                <div className="relative group">
+                  <button
+                    className={`px-3 py-1 rounded text-sm text-white 
+                      ${!title.trim() ? "bg-blue-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"}`}
+                    onClick={() => {
+                      if (!isTitleValid(title)) return;
+                      const safe = sanitizeFilename(title);
+                      exportFile(`${safe}.md`, result, "text/markdown");
+                    }}
+                    disabled={!title.trim()}
+                  >
+                    Export .md
+                  </button>
 
-                {/* Export as JSON button */}
-                <button
-                  className="px-3 py-1 bg-purple-600 text-white rounded text-sm hover:bg-purple-700"
-                  onClick={() => {
-                    const jsonData = JSON.stringify({ output: result }, null, 2);
-                    exportFile("test-output.json", jsonData, "application/json");
-                  }}
-                >
-                  Export .json
-                </button>
+                  {/* Tooltip */}
+                  {!title.trim() && (
+                    <div className="absolute left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs bg-red-600 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                      Enter a title first
+                    </div>
+                  )}
+                </div>
+
+                {/* Export .txt */}
+                <div className="relative group">
+                  <button
+                    className={`px-3 py-1 rounded text-sm text-white 
+                      ${!title.trim() ? "bg-green-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"}`}
+                    onClick={() => {
+                      if (!isTitleValid(title)) return;
+                      const safe = sanitizeFilename(title);
+                      exportFile(`${safe}.txt`, result, "text/plain");
+                    }}
+                    disabled={!title.trim()}
+                  >
+                    Export .txt
+                  </button>
+                  {/* Tooltip */}
+                  {!title.trim() && (
+                    <div className="absolute left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs bg-red-600 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                      Enter a title first
+                    </div>
+                  )}
+                </div>
+
+                {/* Export .json */}
+                <div className="relative group">
+                  <button
+                    className={`px-3 py-1 rounded text-sm text-white 
+                      ${!title.trim() ? "bg-purple-400 cursor-not-allowed" : "bg-purple-600 hover:bg-purple-700"}`}
+                    onClick={() => {
+                      if (!isTitleValid(title)) return;
+                      const safe = sanitizeFilename(title);
+                      const jsonData = JSON.stringify({ output: result }, null, 2);
+                      exportFile(`${safe}.json`, jsonData, "application/json");
+                    }}
+                    disabled={!title.trim()}
+                  >
+                    Export .json
+                  </button>
+                    {/* Tooltip */}
+                  {!title.trim() && (
+                    <div className="absolute left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs bg-red-600 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                      Enter a title first
+                    </div>
+                  )}
+                </div>
 
               </div>
+
             </div>
           )}
         </div>
