@@ -1,6 +1,6 @@
 import { useState } from "react";
 import MarkdownPreview from "./components/MarkdownPreview";
-
+import useAiModels from "./hooks/useAiModels";
 
 export default function App() {
   const [darkMode, setDarkMode] = useState(false);
@@ -11,7 +11,7 @@ export default function App() {
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
-
+  const { selectedModel } = useAiModels();
 
   // Function to export content as a file
   function exportFile(filename, content, mimeType) {
@@ -84,7 +84,10 @@ export default function App() {
       // Send request to backend
       const r = await fetch("http://localhost:4000/generate/tests", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-ai-model": selectedModel
+        },
         body: JSON.stringify(body)
       });
 
@@ -267,7 +270,7 @@ export default function App() {
                   >
                     Export .json
                   </button>
-                    {/* Tooltip */}
+                  {/* Tooltip */}
                   {!title.trim() && (
                     <div className="absolute left-1/2 -translate-x-1/2 mt-1 px-2 py-1 text-xs bg-red-600 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity">
                       Enter a title first
