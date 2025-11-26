@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import MarkdownPreview from "./components/MarkdownPreview";
+import useAiModels from "./hooks/useAiModels";
 
 export default function PostmanGeneratorFull() {
   // Form states
@@ -12,6 +13,7 @@ export default function PostmanGeneratorFull() {
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const { selectedModel } = useAiModels();
 
   // Basic form validity check
   const isFormValidBasic =
@@ -89,7 +91,10 @@ export default function PostmanGeneratorFull() {
       // Send request to backend
       const res = await fetch("http://localhost:4000/generate/api-tests", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-ai-model": selectedModel
+        },
         body: JSON.stringify(body)
       });
 
@@ -224,6 +229,7 @@ export default function PostmanGeneratorFull() {
             <p className="text-red-500 text-sm mt-1">{errors.responseBody}</p>
           )}
 
+          {/* Action buttons */}
           <div className="flex gap-3">
             <div className="relative group inline-block">
               <button

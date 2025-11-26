@@ -21,6 +21,8 @@ app.post("/generate/tests", async (req, res) => {
 
     // Extract data from request body
     const { title, description, acceptanceCriteria, apiSchema } = req.body;
+    // Get model from headers or default
+    const modelHeader = req.headers["x-model"] || "gpt-4.1";
 
     // Basic validation
     if (!title || !description) {
@@ -28,7 +30,7 @@ app.post("/generate/tests", async (req, res) => {
     }
 
     const response = await client.chat.completions.create({
-      model: "gpt-4.1",
+      model: modelHeader,
       messages: [
         {
           role: "system",
@@ -101,6 +103,7 @@ app.post("/generate/tests", async (req, res) => {
 // Paste into server/index.js (make sure dotenv.config() and OpenAI client exist)
 app.post("/generate/api-tests", async (req, res) => {
   try {
+    // Extract data from request body
     const {
       serviceName,
       endpointName,
@@ -109,6 +112,9 @@ app.post("/generate/api-tests", async (req, res) => {
       expectedResponseStatus = "OK",
       expectedResponseBody = null
     } = req.body;
+
+    // Get model from headers or default
+    const modelHeader = req.headers["x-model"] || "gpt-4.1";
 
     if (!serviceName || !endpointName) {
       return res.status(400).json({ error: "serviceName and endpointName are required" });
@@ -210,7 +216,7 @@ app.post("/generate/api-tests", async (req, res) => {
 
     // Call OpenAI
     const response = await client.chat.completions.create({
-      model: "gpt-4.1",
+      model: modelHeader,
       messages: [
         { role: "system", content: "You generate Postman Tests scripts." },
         { role: "user", content: prompt }
@@ -231,7 +237,39 @@ app.post("/generate/api-tests", async (req, res) => {
   }
 });
 
+// Route to list available AI models
+app.get("/models", async (req, res) => {
+  try {
+    const list = await client.models.list();
 
+    const models = list.data
+      .filter(m => !m.id.includes("embedding"))
+      .map(m => ({
+        id: m.id,
+        description:
+          m.id.includes("mini")
+            ? "Fast & cheap for bulk QA"
+            : m.id.includes("4o")
+              ? "High-quality reasoning for QA tests"
+              : "General AI model"
+      }));
+
+    res.json(models);
+  } catch (err) {
+    console.error(err);
+
+    res.json([
+      {
+        id: "gpt-4o-mini",
+        description: "Fallback: fast & reliable"
+      },
+      {
+        id: "gpt-4o",
+        description: "Fallback: high-quality output"
+      }
+    ]);
+  }
+});
 
 // Start server
 const PORT = 4000;

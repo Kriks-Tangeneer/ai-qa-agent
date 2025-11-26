@@ -33,7 +33,7 @@ If an API response schema is supplied (in JSON format), the agent generates:
 * Type validations
 * Negative schema validations
 
-### **4. Advanced API Test Generator (New Feature)**
+### **4. Advanced API Test Generator**
 
 On a dedicated page, you can generate **deeper Postman test scripts** using a predefined template. Input the following:
 
@@ -50,24 +50,33 @@ The AI agent will produce:
 * Field presence and datatype validations
 * Conditional functional tests based on response status
 * Comments for where to add additional checks if schema is missing
-* **NEW:** Functional tests inferred from the JSON response  
-  - e.g., `"success": true`, `"message": "Created successfully"`, arrays with minimum items, enums, ID validation, positivity checks, etc.
+* **Functional tests inferred from the JSON response**
 * Empty functional test block only when no meaningful assertions can be made  
 
 This allows QA engineers to generate ready-to-use Postman test scripts **at a deeper level**, following a consistent template.
 
-### **5. Markdown Preview + Export Options**
+### **5. AI Model Selection (New Feature)**
+
+You can now select which AI model to use for generation. This enables:
+
+* Switching between faster, lighter models and more advanced reasoning models
+* Improving accuracy for complex API schemas
+* Ensuring consistent performance based on your hardware or API quota
+
+The selected model is sent to the backend as `model: selectedModel`.
+
+### **6. Markdown Preview + Export Options**
 
 Results are rendered using a Markdown previewer with:
 
 * **Copy button**
 * **Export to .md, .txt, .json**
 
-### **6. Dark Mode Toggle**
+### **7. Dark Mode Toggle**
 
 UI supports both light and dark themes.
 
-### **7. Loading Spinner + Button Disable**
+### **8. Loading Spinner + Button Disable**
 
 Prevents duplicate requests and improves UX.
 
@@ -87,7 +96,8 @@ ai-qa-agent/
 └── client/
     ├── src/
     │   ├── App.jsx
-    │   ├── PostmanGeneratorFull.jsx  # New page for advanced API test generation
+    │   ├── Layout.jsx        # Updated with AI model dropdown
+    │   ├── PostmanGeneratorFull.jsx
     │   ├── components/
     │   │   └── MarkdownPreview.jsx
     │   └── index.css
@@ -241,6 +251,14 @@ Sends API endpoint details to OpenAI and returns:
 
 This endpoint now uses enhanced prompting to analyze your JSON deeply and produce high-quality validation logic.
 
+### **GET /models**
+
+Fetches a list of available AI models from OpenAI.
+
+* Returns model id and description
+* Descriptions used: Fast & cheap for bulk QA (mini); High-quality reasoning for QA tests (4o) and General AI model.
+* Fallback models: gpt-4o-mini and gpt-4o
+
 ---
 
 # 🛠 Technologies Used
@@ -280,12 +298,12 @@ This endpoint now uses enhanced prompting to analyze your JSON deeply and produc
 
 * Postman collection auto-generation
 * Multi‑agent support (frontend tester + backend tester personalities)
-* Multi-agent architecture (Parser Agent + Test Generator Agent)
 * Test data generator (Faker library)
 * UI to export test cases to CSV / JSON
 * Ability to upload Swagger/OpenAPI files
 * Database storage for user stories
 * Authentication for multi-user environments
+* **Model presets with performance labels (Planned)**
 
 ---
 

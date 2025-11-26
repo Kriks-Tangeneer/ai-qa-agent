@@ -3,10 +3,14 @@ import App from "./App";
 import PostmanGeneratorFull from "./PostmanGeneratorFull";
 import useDarkMode from "./useDarkMode";
 import { Moon, Sun } from "lucide-react"; // optional icons
+import useAiModels from "./hooks/useAiModels";
 
 export default function Layout() {
   const [view, setView] = useState("agent");
   const [darkMode, setDarkMode] = useDarkMode();
+
+  // ⬅ AI Model Hook
+  const { models, selectedModel, updateModel } = useAiModels();
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
@@ -20,26 +24,43 @@ export default function Layout() {
           <nav className="flex gap-3">
             <button
               onClick={() => setView("agent")}
-              className={`px-3 py-1 rounded ${
-                view === "agent"
+              className={`px-3 py-1 rounded ${view === "agent"
                   ? "bg-indigo-600 text-white"
                   : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
-              }`}
+                }`}
             >
               AI QA Agent
             </button>
 
             <button
               onClick={() => setView("api")}
-              className={`px-3 py-1 rounded ${
-                view === "api"
+              className={`px-3 py-1 rounded ${view === "api"
                   ? "bg-indigo-600 text-white"
                   : "bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600"
-              }`}
+                }`}
             >
               API Test Generator
             </button>
           </nav>
+
+          {/* ----------------------------- */}
+          {/* GLOBAL AI MODEL SELECTOR      */}
+          {/* ----------------------------- */}
+          <div className="flex items-center gap-2">
+            <label className="text-sm font-semibold">AI Model:</label>
+
+            <select
+              value={selectedModel}
+              onChange={(e) => updateModel(e.target.value)}
+              className="p-2 border rounded dark:bg-gray-700 dark:text-white"
+            >
+              {models.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.id} {m.description ? `- (${m.description})` : ""}
+                </option>
+              ))}
+            </select>
+          </div>
 
           {/* Dark Mode Toggle */}
           <button
