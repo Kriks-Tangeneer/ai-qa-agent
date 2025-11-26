@@ -10,7 +10,7 @@ export default function Layout() {
   const [darkMode, setDarkMode] = useDarkMode();
 
   // ⬅ AI Model Hook
-  const { models, selectedModel, setSelectedModel } = useAiModels();
+  const { models, selectedModel, updateModel } = useAiModels();
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
@@ -51,7 +51,7 @@ export default function Layout() {
 
             <select
               value={selectedModel}
-              onChange={(e) => setSelectedModel(e.target.value)}
+              onChange={(e) => updateModel(e.target.value)}
               className="p-2 border rounded dark:bg-gray-700 dark:text-white"
             >
               {models.map((m) => (
